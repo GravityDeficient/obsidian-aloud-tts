@@ -23,6 +23,7 @@ import { OpenAICompatibleSettings } from "./settings/providers/provider-openai-l
 import { MinimaxSettings } from "./settings/providers/provider-minimax";
 import { InworldSettings } from "./settings/providers/provider-inworld";
 import { PollySettings } from "./settings/providers/provider-polly";
+import { ChatterboxSettings } from "./settings/providers/provider-chatterbox";
 
 export const TTSSettingsTabComponent: React.FC<{
   store: TTSPluginSettingsStore;
@@ -71,6 +72,9 @@ export const TTSSettingsTabComponent: React.FC<{
         )}
         {store.settings.modelProvider === "polly" && (
           <PollySettings store={store} />
+        )}
+        {store.settings.modelProvider === "chatterbox" && (
+          <ChatterboxSettings store={store} />
         )}
       </SettingSection>
 
@@ -150,6 +154,7 @@ const labels: Record<ModelProvider, string> = {
   minimax: "MiniMax",
   inworld: "Inworld",
   polly: "AWS Polly",
+  chatterbox: "Chatterbox (Self-hosted)",
 };
 
 const ModelSwitcher: React.FC<{

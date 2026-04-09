@@ -23,7 +23,46 @@ export type TTSPluginSettings = {
   AzureModelConfig &
   MinimaxModelConfig &
   InworldModelConfig &
-  PollyModelConfig);
+  PollyModelConfig &
+  ChatterboxModelConfig);
+
+/**
+ * Configuration for a self-hosted Chatterbox TTS server
+ * (https://github.com/devnen/chatterbox-tts-server). Targets the native
+ * `/tts` endpoint, which exposes Chatterbox's full generation parameter
+ * surface (voice mode, temperature, exaggeration, cfg weight, seed,
+ * speed factor) unlike the OpenAI-compatible `/v1/audio/speech` route.
+ */
+export interface ChatterboxModelConfig {
+  /** Base URL for the Chatterbox server, e.g. "http://chatterbox.homelab" */
+  chatterbox_apiBase: string;
+  /** "predefined" picks a built-in voice; "clone" uses a reference .wav/.mp3 */
+  chatterbox_voiceMode: "predefined" | "clone";
+  /**
+   * Filename of the predefined voice file on the Chatterbox server
+   * (e.g. "Emily.wav"). Used when voiceMode is "predefined".
+   */
+  chatterbox_predefinedVoice: string;
+  /**
+   * Filename of the reference audio file on the Chatterbox server
+   * (e.g. "Friede.mp3"). Used when voiceMode is "clone".
+   */
+  chatterbox_referenceAudio: string;
+  /** Output audio format. Aloud's player expects "mp3". */
+  chatterbox_outputFormat: "mp3" | "wav" | "opus";
+  /** Sampling temperature 0.0-1.0; lower is more deterministic */
+  chatterbox_temperature: number;
+  /** Emotional exaggeration 0.0-1.0 */
+  chatterbox_exaggeration: number;
+  /** Classifier-free guidance weight 0.0-1.0 */
+  chatterbox_cfgWeight: number;
+  /** Random seed. 0 means "random each call". */
+  chatterbox_seed: number;
+  /** Speed multiplier, 1.0 is default */
+  chatterbox_speedFactor: number;
+  /** Language code, typically "en" */
+  chatterbox_language: string;
+}
 
 export interface InworldModelConfig {
   /** the API key to use */
@@ -165,6 +204,7 @@ export const modelProviders = [
   "minimax",
   "inworld",
   "polly",
+  "chatterbox",
 ] as const;
 export type ModelProvider = (typeof modelProviders)[number];
 
@@ -227,6 +267,19 @@ export const DEFAULT_SETTINGS: TTSPluginSettings = {
   polly_region: "us-east-1",
   polly_voiceId: "Joanna",
   polly_engine: "neural",
+
+  // chatterbox
+  chatterbox_apiBase: "http://localhost:8004",
+  chatterbox_voiceMode: "predefined",
+  chatterbox_predefinedVoice: "Emily.wav",
+  chatterbox_referenceAudio: "",
+  chatterbox_outputFormat: "mp3",
+  chatterbox_temperature: 0.5,
+  chatterbox_exaggeration: 0.5,
+  chatterbox_cfgWeight: 0.5,
+  chatterbox_seed: 0,
+  chatterbox_speedFactor: 1.0,
+  chatterbox_language: "en",
 
   version: 2,
   audioFolder: "aloud",
