@@ -31,12 +31,25 @@ export const PlayerView = observer(
     settings,
     sink,
     obsidian,
+    alwaysShow = false,
   }: {
-    editor: EditorView;
+    /**
+     * The CodeMirror editor this toolbar is attached to. Omit for contexts
+     * that do not have an editor (e.g. reading-mode mounts); in that case,
+     * pass `alwaysShow` to bypass focus/active-editor gating.
+     */
+    editor?: EditorView;
     player: AudioStore;
     settings: TTSPluginSettingsStore;
     sink: AudioSink;
     obsidian: TTSEditorBridge;
+    /**
+     * If true, skip the normal `showPlayerView` visibility logic and
+     * always render when not on a mobile phone. Intended for embed points
+     * like the reading-mode toolbar where there is no EditorView to
+     * compare against `obsidian.activeEditor`/`obsidian.focusedEditor`.
+     */
+    alwaysShow?: boolean;
   }): React.ReactNode => {
     // Hide PlayerView panel on mobile phones (broken in Obsidian 1.11)
     // The editor action menu replaces it
@@ -50,24 +63,30 @@ export const PlayerView = observer(
     );
     const hasText = !!player.activeText;
     const isActiveEditor =
-      editor === obsidian.activeEditor || obsidian.detachedAudio;
-    const isFocusedEditor = obsidian.focusedEditor === editor;
+      editor !== undefined &&
+      (editor === obsidian.activeEditor || obsidian.detachedAudio);
+    const isFocusedEditor =
+      editor !== undefined && obsidian.focusedEditor === editor;
     let shouldShow: boolean;
-    switch (settings.settings.showPlayerView) {
-      case "always":
-        shouldShow = isFocusedEditor || isActiveEditor;
-        break;
-      case "never":
-        shouldShow = false;
-        break;
-      case "always-mobile":
-        shouldShow = obsidian.isMobile()
-          ? isFocusedEditor || isActiveEditor // same as "always"
-          : isActiveEditor && hasText; // same as "playing"
-        break;
-      case "playing":
-        shouldShow = isActiveEditor && hasText;
-        break;
+    if (alwaysShow) {
+      shouldShow = true;
+    } else {
+      switch (settings.settings.showPlayerView) {
+        case "always":
+          shouldShow = isFocusedEditor || isActiveEditor;
+          break;
+        case "never":
+          shouldShow = false;
+          break;
+        case "always-mobile":
+          shouldShow = obsidian.isMobile()
+            ? isFocusedEditor || isActiveEditor // same as "always"
+            : isActiveEditor && hasText; // same as "playing"
+          break;
+        case "playing":
+          shouldShow = isActiveEditor && hasText;
+          break;
+      }
     }
     if (!shouldShow) {
       return null;

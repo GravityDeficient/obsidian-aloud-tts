@@ -23,6 +23,41 @@
 .tts-toolbar {
 }
 
+.tts-reading-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.tts-reading-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: 4px var(--size-4-3) 6px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.tts-reading-progress-label {
+  white-space: nowrap;
+}
+
+.tts-reading-progress-track {
+  flex: 1 1 auto;
+  height: 4px;
+  background-color: var(--background-modifier-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.tts-reading-progress-fill {
+  height: 100%;
+  background-color: var(--interactive-accent);
+  transition: width 0.25s ease-out;
+}
+
 .tts-toolbar-player {
   display: flex;
   padding: 0 var(--size-4-3);
